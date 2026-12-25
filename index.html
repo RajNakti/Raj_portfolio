@@ -2,39 +2,90 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- SEO Meta Tags -->
-    <title>Raj Nakti - Full Stack Developer & Software Engineer Portfolio</title>
-    <meta name="description" content="Raj Nakti is a passionate Full Stack Developer and Software Engineer specializing in React, Node.js, Python, and modern web technologies. Explore my portfolio showcasing innovative projects in IoT, Machine Learning, and Web Development." />
-    <meta name="keywords" content="Raj Nakti, Full Stack Developer, Software Engineer, React Developer, Node.js, Python, Web Development, Portfolio, IoT, Machine Learning, JavaScript, Frontend Developer, Backend Developer" />
+    <title>Raj Nakti — Gen AI Software Engineer | Agents, RAG &amp; Full-Stack AI</title>
+    <meta
+      name="description"
+      content="Portfolio of Raj Nakti, a Gen AI Software Engineer in Navi Mumbai building ACP v1 / MCP agent runtimes, real-time Pipecat voice pipelines, LoRA/QLoRA fine-tuned LLMs, serverless OCR backends, and full-stack AI systems."
+    />
+    <meta
+      name="keywords"
+      content="Raj Nakti, Gen AI Software Engineer, AI Engineer, ACP, MCP, Agentic AI, Pipecat, Voice Agents, pgvector, RAG, LoRA, QLoRA, Unsloth, vLLM, FastAPI, NestJS, React, Next.js, TypeScript, Navi Mumbai"
+    />
     <meta name="author" content="Raj Nakti" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://rajnakti.dev" />
+    <link rel="canonical" href="https://raj-nakti-portfolio.netlify.app/" />
 
-    <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="Raj Nakti - Full Stack Developer & Software Engineer" />
-    <meta property="og:description" content="Passionate Full Stack Developer specializing in React, Node.js, Python, and modern web technologies. Explore innovative projects in IoT, ML, and Web Development." />
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://rajnakti.dev" />
-    <meta property="og:image" content="https://rajnakti.dev/og-image.png" />
-    <meta property="og:site_name" content="Raj Nakti Portfolio" />
+    <meta property="og:url" content="https://raj-nakti-portfolio.netlify.app/" />
+    <meta property="og:site_name" content="Raj Nakti — AI Engineering Studio" />
+    <meta property="og:title" content="Raj Nakti — Gen AI Software Engineer" />
+    <meta
+      property="og:description"
+      content="Production AI agents, RAG pipelines, OCR backends, MCP tooling, and full-stack systems. Explore interactive architectures and a grounded AI Digital Twin."
+    />
+    <meta property="og:image" content="https://raj-nakti-portfolio.netlify.app/og-image.svg" />
 
-    <!-- Twitter Card Meta Tags -->
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Raj Nakti - Full Stack Developer & Software Engineer" />
-    <meta name="twitter:description" content="Passionate Full Stack Developer specializing in React, Node.js, Python, and modern web technologies." />
-    <meta name="twitter:image" content="https://rajnakti.dev/og-image.png" />
-    <meta name="twitter:creator" content="@rajnakti" />
+    <meta name="twitter:title" content="Raj Nakti — Gen AI Software Engineer" />
+    <meta
+      name="twitter:description"
+      content="Production AI agents, RAG pipelines, OCR backends, MCP tooling, and full-stack systems."
+    />
+    <meta name="twitter:image" content="https://raj-nakti-portfolio.netlify.app/og-image.svg" />
 
-    <!-- Additional SEO -->
-    <meta name="theme-color" content="#3b82f6" />
-    <meta name="msapplication-TileColor" content="#3b82f6" />
-    <meta name="application-name" content="Raj Nakti Portfolio" />
+    <meta name="theme-color" content="#0b0d11" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Raj Nakti",
+        "jobTitle": "Gen AI Software Engineer",
+        "url": "https://raj-nakti-portfolio.netlify.app/",
+        "email": "mailto:naktiraj77@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Navi Mumbai",
+          "addressRegion": "Maharashtra",
+          "addressCountry": "IN"
+        },
+        "worksFor": {
+          "@type": "Organization",
+          "name": "Logicloop Ventures Ltd"
+        },
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Annasaheb Chudaman Patil College of Engineering"
+        },
+        "sameAs": [
+          "https://github.com/RajNakti",
+          "https://www.linkedin.com/in/raj-nakti-154b94245"
+        ]
+      }
+    </script>
+
+    <!-- Prevent theme flash before React mounts -->
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const isDark = saved === 'dark' || (!saved && prefersDark);
+          if (isDark) document.documentElement.classList.add('dark');
+        } catch {
+          /* ignore storage restrictions */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

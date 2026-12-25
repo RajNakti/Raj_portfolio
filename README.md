@@ -1,184 +1,97 @@
-# 🚀 Raj Nakti - Full Stack Developer Portfolio
+# Raj Nakti — AI Engineering Studio Portfolio
 
-<div align="center">
-  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
-  <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/Framer_Motion-0055FF?style=for-the-badge&logo=framer&logoColor=white" alt="Framer Motion" />
-  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
-  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-</div>
+Personal portfolio of **Raj Nakti**, Gen AI Software Engineer building production AI agents, RAG pipelines, fine-tuned open-source LLMs, OCR backends, and full-stack systems.
 
-<div align="center">
-  <h3>✨ A Modern, Responsive Portfolio Website Built with React & Vite</h3>
-  <p>Showcasing innovative projects in IoT, Machine Learning, and Web Development</p>
-</div>
+Live site: [raj-nakti-portfolio.netlify.app](https://raj-nakti-portfolio.netlify.app/)
 
 ---
 
-## 🌟 Features
+## Tech Stack
 
-- 🎨 **Modern UI/UX Design** - Clean, professional design with smooth animations
-- 📱 **Fully Responsive** - Optimized for all devices (mobile, tablet, desktop)
-- 🌙 **Dark Mode Support** - Toggle between light and dark themes
-- ⚡ **Fast Performance** - Built with Vite for lightning-fast development and builds
-- 🎭 **Smooth Animations** - Powered by Framer Motion and AOS
-- 📧 **Contact Integration** - Functional contact form with validation
-- 🎯 **SEO Optimized** - Meta tags and structured data for better search visibility
-- 🔄 **Single Page Application** - Fast navigation with React Router
-- 🎪 **Interactive Components** - Engaging user interactions and hover effects
+- **Frontend:** React 19, TypeScript, Vite 7
+- **Styling:** Tailwind CSS 4 (`@tailwindcss/vite`) with OKLCH light/dark design tokens, self-hosted variable fonts (`Geist Variable` & `JetBrains Mono Variable`)
+- **UI & Motion:** Radix UI primitives (Dialog, Tabs), `lucide-react`, Motion (`LazyMotion` + `reducedMotion="user"`)
+- **AI Digital Twin (Serverless):** Netlify Functions + Vercel AI SDK (`ai`, `@ai-sdk/react`, `@ai-sdk/google`, `@ai-sdk/openai`) + Upstash Redis rate limiting (`@upstash/ratelimit`)
+- **Data Architecture:** Single source of truth in `src/data/portfolioData.ts` driving the UI, client-side RAG playground, and serverless AI retriever
 
-## 🛠️ Tech Stack
+---
 
-### Frontend
+## Key Features
 
-- **React 19** - Latest React with concurrent features
-- **Vite** - Next-generation frontend tooling
-- **Tailwind CSS** - Utility-first CSS framework
-- **Framer Motion** - Production-ready motion library
-- **React Router DOM** - Declarative routing for React
-- **React Icons** - Popular icon library
-- **AOS** - Animate on scroll library
+- **Architectural Hero & About:** Crisp light/dark studio aesthetic with zero preloader delay and an inline system schematic.
+- **Filterable Projects & Case Study Drawers:** Filter by category (`AI Agents`, `RAG & OCR`, `Full-Stack`, `IoT & ML`) or by clicking a skill in the Technology Map.
+- **Interactive Architecture Explorer:** Click through pipeline nodes and trade-offs for **Venue OCR Service**, **MCP Master**, and **Email Agent**.
+- **AI Engineering Lab & Live RAG Sandbox:** Runs the shared chunking & lexical-IDF retriever (`src/lib/ragCore.ts`) directly in the browser with live chunk size and overlap controls.
+- **Grounded AI Digital Twin (`⌘K` / `Ctrl+K`):** Lazy-loaded streaming assistant backed by a secure serverless Netlify Function — zero API keys in frontend bundles.
+- **Freelancing Inquiry Page (`/freelancing`):** Connected to Getform with scope pre-selection and accessible live status feedback.
 
-### Development Tools
+---
 
-- **ESLint** - Code linting and formatting
-- **PostCSS** - CSS processing tool
-- **Autoprefixer** - CSS vendor prefixing
-- **TypeScript Types** - Type definitions for React
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-Make sure you have the following installed:
-
-- **Node.js** (version 16 or higher)
-- **npm** or **yarn** package manager
-
-### Installation
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/your-username/raj-portfolio.git
-   cd raj-portfolio
-   ```
-2. **Install dependencies**
-
-   ```bash
-   npm install
-   ```
-3. **Start the development server**
-
-   ```bash
-   npm run dev
-   ```
-4. **Open your browser**
-
-   ```
-   Navigate to http://localhost:5173
-   ```
-
-### Build for Production
+## Local Development
 
 ```bash
-# Create production build
-npm run build
+npm install
+npm run dev
+```
 
-# Preview production build
+*(On Windows PowerShell environments where `npm.ps1` is restricted, run `npm.cmd` instead.)*
+
+### Quality Checks
+
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
 npm run preview
 ```
 
-### Code Quality
+---
 
-```bash
-# Run ESLint
-npm run lint
-```
+## Environment Variables (Server-Side Only)
 
-## 📁 Project Structure
+Copy `.env.example` to `.env` for local Netlify CLI testing (`netlify dev`) and set variables in the **Netlify Dashboard** for production. **Never prefix API keys with `VITE_`.**
 
-```
-raj-portfolio/
-├── public/                 # Static assets
-│   ├── favicon.svg        # Website favicon
-│   ├── resume.pdf         # Resume file
-│   └── profile-image.jpg  # Profile picture
-├── src/
-│   ├── components/        # React components
-│   │   ├── Header.jsx     # Navigation header
-│   │   ├── Hero.jsx       # Hero section
-│   │   ├── About.jsx      # About section
-│   │   ├── Education.jsx  # Education background
-│   │   ├── Skills.jsx     # Technical skills
-│   │   ├── Projects.jsx   # Project showcase
-│   │   ├── Contact.jsx    # Contact form
-│   │   ├── Footer.jsx     # Website footer
-│   │   ├── Preloader.jsx  # Loading animation
-│   │   └── Freelancing.jsx # Freelancing services
-│   ├── assets/           # Component assets
-│   ├── App.jsx           # Main app component
-│   ├── main.jsx          # App entry point
-│   └── index.css         # Global styles
-├── package.json          # Dependencies and scripts
-├── vite.config.js        # Vite configuration
-├── tailwind.config.js    # Tailwind CSS config
-└── README.md            # Project documentation
-```
-
-## 🎨 Customization
-
-### Personal Information
-
-Update the following files to customize with your information:
-
-- `src/components/Hero.jsx` - Update name, title, and description
-- `src/components/About.jsx` - Add your personal story
-- `src/components/Education.jsx` - Update education details
-- `src/components/Skills.jsx` - Modify skills and technologies
-- `src/components/Projects.jsx` - Add your projects
-- `src/components/Contact.jsx` - Update contact information
-
-### Styling
-
-- **Colors**: Modify `tailwind.config.js` for custom color schemes
-- **Fonts**: Update font families in `src/index.css`
-- **Animations**: Adjust animation timings in component files
-
-### Assets
-
-Replace the following files in the `public/` folder:
-
-- `profile-image.jpg` - Your profile picture
-- `resume.pdf` - Your resume/CV
-- `favicon.svg` - Custom favicon
-
-## 🌐 Deployment
-
-### Vercel (Recommended)
-
-1. Push your code to GitHub
-2. Connect your repository to [Vercel](https://vercel.com)
-3. Deploy automatically on every push
-
-### Netlify
-
-1. Build the project: `npm run build`
-2. Upload the `dist` folder to [Netlify](https://netlify.com)
-3. Configure your custom domain
-
-### GitHub Pages
-
-1. Install gh-pages: `npm install --save-dev gh-pages`
-2. Add deploy script to `package.json`
-3. Run `npm run deploy`
+| Variable | Purpose |
+| --- | --- |
+| `AI_PROVIDER` | `gemini` (default) or `openai` |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini API key (server-side only) |
+| `GOOGLE_GENERATIVE_AI_MODEL` | Optional model override (default `gemini-2.5-flash`) |
+| `OPENAI_API_KEY` | Optional OpenAI API key |
+| `OPENAI_MODEL` | Optional model override (default `gpt-4o-mini`) |
+| `UPSTASH_REDIS_REST_URL` | Optional Upstash Redis URL for IP rate limiting |
+| `UPSTASH_REDIS_REST_TOKEN` | Optional Upstash Redis token |
+| `ALLOWED_ORIGINS` | Comma-separated CORS allowlist |
 
 ---
 
-<div align="center">
-  <p>Made with ❤️ by Raj Nakti</p>
-  <p>
-    <a href="#raj-nakti---full-stack-developer-portfolio">Back to top</a>
-  </p>
-</div>
+## Deployment (Netlify)
+
+Configured via `netlify.toml` (Node 22, `dist` publish directory, esbuild-bundled functions in `netlify/functions`, `/api/chat` rewrite, SPA fallback redirect for `/freelancing`, and security/cache headers).
+
+---
+
+## Project Structure
+
+```text
+├── .agents/skills/          # Six workspace Agent Skills
+├── netlify/functions/
+│   └── chat.ts              # Secure streaming AI Digital Twin endpoint
+├── netlify.toml             # Build, redirects, functions & headers
+├── public/
+│   ├── aboutlogo.png        # Portrait cutout
+│   ├── favicon.svg          # RN studio favicon
+│   ├── og-image.svg         # Social preview graphic
+│   └── Raj-Nakti-Resume.pdf # Canonical 2-page resume
+└── src/
+    ├── components/
+    │   ├── ai/              # Lazy-loaded DigitalTwinDrawer
+    │   ├── layout/          # SkipLink, Header, Footer
+    │   ├── sections/        # Hero, About, Projects, ArchitectureExplorer,
+    │   │                    # AILab, SkillsMap, Experience, Education, Contact
+    │   └── ui/              # BrandIcons, SectionHeading
+    ├── data/
+    │   └── portfolioData.ts # Single source of truth (UI + AI corpus)
+    ├── hooks/               # useTheme, useActiveSection
+    ├── lib/                 # ragCore.ts, utils.ts
+    └── pages/               # FreelancingPage.tsx
+```
