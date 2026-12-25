@@ -13,6 +13,7 @@ import { SkillsMap } from '@/components/sections/SkillsMap';
 import { Experience } from '@/components/sections/Experience';
 import { Education } from '@/components/sections/Education';
 import { Contact } from '@/components/sections/Contact';
+import { LiveGitHub } from '@/components/sections/LiveGitHub';
 import { FreelancingPage } from '@/pages/FreelancingPage';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -36,6 +37,7 @@ function HomePage({ onOpenAgent }: { onOpenAgent: () => void }) {
       />
       <ArchitectureExplorer />
       <AILab />
+      <LiveGitHub />
       <SkillsMap selectedSkill={selectedSkill} onSelectSkill={setSelectedSkill} />
       <Experience />
       <Education />

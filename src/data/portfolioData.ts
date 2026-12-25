@@ -5,6 +5,13 @@ export type ProjectCategory =
   | 'Full-Stack'
   | 'IoT & ML';
 
+export interface ArchitectureEdge {
+  from: string;
+  to: string;
+  label?: string;
+  style?: 'primary' | 'async' | 'feedback';
+}
+
 export interface ArchitectureNode {
   id: string;
   label: string;
@@ -12,6 +19,12 @@ export interface ArchitectureNode {
   tech: string;
   detail: string;
   tradeoff: string;
+  /** Optional relative position hint (0..1 x, 0..1 y) for branching DAG layouts. */
+  layout?: { x: number; y: number };
+  /** Optional illustrative internal sub-graph for nested drill-down inspection. */
+  children?: ArchitectureNode[];
+  /** Optional non-linear edges inside the nested sub-graph. */
+  childEdges?: ArchitectureEdge[];
 }
 
 export interface ProjectItem {
@@ -30,6 +43,7 @@ export interface ProjectItem {
   year: string;
   status: 'Production' | 'Completed' | 'Archive';
   architectureNodes?: ArchitectureNode[];
+  architectureEdges?: ArchitectureEdge[];
 }
 
 export interface ExperienceItem {
@@ -228,41 +242,239 @@ export const projects: ProjectItem[] = [
         label: 'Streaming Agent UI',
         layer: 'Client',
         tech: 'React.js + TypeScript + WS',
+        layout: { x: 0.08, y: 0.38 },
         detail:
           'Provides dynamic provider/model/effort selectors, queued concurrent approval cards, session search/rename/pagination, and execution timers.',
         tradeoff:
           'Keeps human-in-the-loop approvals explicit and inspectable instead of letting agents execute sensitive tools silently.',
+        children: [
+          {
+            id: 'ui-selector',
+            label: 'Model & Effort Picker',
+            layer: 'Control',
+            tech: 'Dynamic Schema State',
+            layout: { x: 0.14, y: 0.2 },
+            detail: 'Sample: renders live provider/model/effort options discovered from each ACP adapter.',
+            tradeoff: 'Avoids hardcoding stale model lists inside frontend builds.',
+          },
+          {
+            id: 'ui-stream',
+            label: 'Token Stream Renderer',
+            layer: 'Realtime',
+            tech: 'WebSocket + Buffer',
+            layout: { x: 0.56, y: 0.2 },
+            detail: 'Sample: coalesces streaming text deltas and tool-status badges cleanly at 60fps.',
+            tradeoff: 'Batching renders reduces jitter during fast burst outputs.',
+          },
+          {
+            id: 'ui-approvals',
+            label: 'Approval Card Queue',
+            layer: 'Safety',
+            tech: 'Concurrent Queue UI',
+            layout: { x: 0.56, y: 0.68 },
+            detail: 'Sample: stacks concurrent MCP approval cards with argument previews and timers.',
+            tradeoff: 'Prevents users from accidentally approving stale or hidden actions.',
+          },
+        ],
+        childEdges: [
+          { from: 'ui-selector', to: 'ui-stream', label: 'model config' },
+          { from: 'ui-stream', to: 'ui-approvals', label: 'tool event', style: 'async' },
+        ],
       },
       {
         id: 'control',
         label: 'Control Plane & Auth',
-        layer: 'API Layer',
+        layer: 'Hub',
         tech: 'FastAPI + NestJS / TypeORM',
+        layout: { x: 0.36, y: 0.38 },
         detail:
           'Coordinates session persistence, MCP approval routing, multi-database agent protections, and WebSocket fan-out.',
         tradeoff:
           'Splitting orchestration and domain persistence isolates stateful CLI streams from standard CRUD traffic.',
+        children: [
+          {
+            id: 'ctrl-auth',
+            label: 'Auth & Policy Guard',
+            layer: 'Security',
+            tech: 'JWT + Role Rules',
+            layout: { x: 0.12, y: 0.44 },
+            detail: 'Sample: verifies session ownership before forwarding commands or approvals to runtimes.',
+            tradeoff: 'Extra middleware check keeps multi-user workspaces isolated.',
+          },
+          {
+            id: 'ctrl-ws',
+            label: 'WS Event Hub',
+            layer: 'Transport',
+            tech: 'FastAPI WebSockets',
+            layout: { x: 0.56, y: 0.16 },
+            detail: 'Sample: fans out runtime frames, browser preview frames, and step timers to active clients.',
+            tradeoff: 'Stateful sockets require reconnect logic and replay cursors.',
+          },
+          {
+            id: 'ctrl-db',
+            label: 'Multi-DB Guardrails',
+            layer: 'Persistence',
+            tech: 'PG · MySQL · SQLite · MSSQL',
+            layout: { x: 0.56, y: 0.7 },
+            detail: 'Sample: enforces read/write safety checks before agents run queries on attached databases.',
+            tradeoff: 'Per-dialect parsers add maintenance cost but reduce destructive mistakes.',
+          },
+        ],
+        childEdges: [
+          { from: 'ctrl-auth', to: 'ctrl-ws', label: 'authorized' },
+          { from: 'ctrl-auth', to: 'ctrl-db', label: 'policy', style: 'async' },
+        ],
       },
       {
         id: 'acp',
         label: 'AgentHub Runtime',
         layer: 'Protocol',
-        tech: 'Python + ACP v1 (JSON-RPC/stdio)',
+        tech: 'Python + ACP v1 (stdio)',
+        layout: { x: 0.65, y: 0.14 },
         detail:
           'Spawns process-isolated CLI agents with strict env/secret filtering, persistent resume/load lifecycles, and live model discovery.',
         tradeoff:
           'Standardizing on ACP v1 over stdio adds an adapter layer once, then unifies 8+ heterogeneous coding agents.',
+        children: [
+          {
+            id: 'acp-rpc',
+            label: 'JSON-RPC Router',
+            layer: 'Wire',
+            tech: 'ACP v1 stdio',
+            layout: { x: 0.1, y: 0.42 },
+            detail: 'Sample: multiplexes session/new, session/load, prompts, and tool approvals.',
+            tradeoff: 'Structured framing makes replay and unit testing straightforward.',
+          },
+          {
+            id: 'acp-spawn',
+            label: 'CLI Process Spawner',
+            layer: 'Isolation',
+            tech: 'Python Subprocess',
+            layout: { x: 0.5, y: 0.12 },
+            detail: 'Sample: launches headless coding CLIs in scoped workspaces with clean shutdown handling.',
+            tradeoff: 'Per-session processes isolate failures while using slightly more RAM.',
+          },
+          {
+            id: 'acp-env',
+            label: 'Env & Secret Filter',
+            layer: 'Security',
+            tech: 'Allowlist Scrubber',
+            layout: { x: 0.5, y: 0.46 },
+            detail: 'Sample: strips sensitive host environment variables before booting untrusted tool loops.',
+            tradeoff: 'Requires explicit opt-in per required CLI token.',
+            children: [
+              {
+                id: 'env-allow',
+                label: 'Allowlist Matcher',
+                layer: 'Rule',
+                tech: 'Key Prefix Rules',
+                layout: { x: 0.12, y: 0.24 },
+                detail: 'Sample: permits only safe locale, PATH, and scoped workspace variables.',
+                tradeoff: 'Default-deny catches accidental secret leaks early.',
+              },
+              {
+                id: 'env-redact',
+                label: 'Output Redactor',
+                layer: 'Scrub',
+                tech: 'Pattern Filter',
+                layout: { x: 0.12, y: 0.7 },
+                detail: 'Sample: masks token-like strings before persisting transcripts or sending to UI.',
+                tradeoff: 'Regex scrubbing can occasionally mask non-secret hashes.',
+              },
+              {
+                id: 'env-audit',
+                label: 'Audit Event Log',
+                layer: 'Sink',
+                tech: 'Structured JSON',
+                layout: { x: 0.62, y: 0.47 },
+                detail: 'Sample: records policy decisions without storing raw secret values.',
+                tradeoff: 'Compact audit records speed up debugging safely.',
+              },
+            ],
+            childEdges: [
+              { from: 'env-allow', to: 'env-audit', label: 'pass/drop' },
+              { from: 'env-redact', to: 'env-audit', label: 'redacted', style: 'async' },
+            ],
+          },
+          {
+            id: 'acp-state',
+            label: 'Session Resume Store',
+            layer: 'State',
+            tech: 'SQLite / Transcript',
+            layout: { x: 0.5, y: 0.8 },
+            detail: 'Sample: persists workspace state so sessions resume cleanly across restarts.',
+            tradeoff: 'Checkpoint serialization adds minor I/O overhead per turn.',
+          },
+        ],
+        childEdges: [
+          { from: 'acp-rpc', to: 'acp-spawn', label: 'spawn' },
+          { from: 'acp-rpc', to: 'acp-env', label: 'sanitize' },
+          { from: 'acp-rpc', to: 'acp-state', label: 'persist', style: 'async' },
+          { from: 'acp-env', to: 'acp-spawn', label: 'clean env', style: 'feedback' },
+        ],
+      },
+      {
+        id: 'clis',
+        label: '8 CLI Coding Agents',
+        layer: 'Workers',
+        tech: 'Claude · Codex · Copilot · Cursor+',
+        layout: { x: 0.89, y: 0.14 },
+        detail:
+          'Unified execution across Claude Code, OpenAI Codex, GitHub Copilot CLI, Cursor, Factory Droid, OpenCode, Antigravity, and Pi.',
+        tradeoff:
+          'Thin per-CLI adapters keep runtime orchestration clean as new agent tools emerge.',
       },
       {
         id: 'sandbox',
         label: 'Browser & Tool Sandbox',
         layer: 'Execution',
         tech: 'Steel + MCP Approvals',
+        layout: { x: 0.65, y: 0.66 },
         detail:
           'Runs sandboxed browser automation with live WebSocket preview and seamless user handoff/takeover for gated actions.',
         tradeoff:
           'Live preview adds streaming overhead, but lets engineers intervene immediately on auth or tricky UI steps.',
+        children: [
+          {
+            id: 'sb-steel',
+            label: 'Steel Session Pool',
+            layer: 'Container',
+            tech: 'Headless Chromium',
+            layout: { x: 0.12, y: 0.44 },
+            detail: 'Sample: spins isolated ephemeral browser contexts per agent session.',
+            tradeoff: 'Clean isolation avoids leaking cookies between runs.',
+          },
+          {
+            id: 'sb-preview',
+            label: 'Live Preview Stream',
+            layer: 'Stream',
+            tech: 'WebSocket Frames',
+            layout: { x: 0.58, y: 0.16 },
+            detail: 'Sample: forwards viewport frames so operators watch actions in real time.',
+            tradeoff: 'Frame throttling keeps bandwidth low during rapid navigation.',
+          },
+          {
+            id: 'sb-takeover',
+            label: 'Operator Takeover',
+            layer: 'Control',
+            tech: 'Input Handoff',
+            layout: { x: 0.58, y: 0.7 },
+            detail: 'Sample: pauses automation while a human solves 2FA or OAuth consent, then resumes.',
+            tradeoff: 'Eliminates fragile workarounds for human-gated steps.',
+          },
+        ],
+        childEdges: [
+          { from: 'sb-steel', to: 'sb-preview', label: 'frames', style: 'async' },
+          { from: 'sb-steel', to: 'sb-takeover', label: 'handoff', style: 'feedback' },
+        ],
       },
+    ],
+    architectureEdges: [
+      { from: 'ui', to: 'control', label: 'WS stream' },
+      { from: 'control', to: 'acp', label: 'ACP spawn' },
+      { from: 'acp', to: 'clis', label: 'JSON-RPC' },
+      { from: 'control', to: 'sandbox', label: 'MCP tool', style: 'async' },
+      { from: 'sandbox', to: 'ui', label: 'approval / takeover', style: 'feedback' },
     ],
   },
   {
@@ -303,6 +515,7 @@ export const projects: ProjectItem[] = [
         label: 'Audio Transport & VAD',
         layer: 'Ingress',
         tech: 'WebRTC / Daily + Silero VAD',
+        layout: { x: 0.08, y: 0.4 },
         detail:
           'Streams bidirectional audio with local voice activity detection for snappy interruption and turn-taking handling.',
         tradeoff:
@@ -310,9 +523,10 @@ export const projects: ProjectItem[] = [
       },
       {
         id: 'stt',
-        label: 'Speech Recognition',
+        label: 'Deepgram STT',
         layer: 'Perception',
-        tech: 'Pipecat + Deepgram STT',
+        tech: 'Pipecat Streaming Audio',
+        layout: { x: 0.34, y: 0.4 },
         detail:
           'Transcribes streaming speech frames incrementally so downstream LLM context builds before the caller pauses.',
         tradeoff:
@@ -320,24 +534,78 @@ export const projects: ProjectItem[] = [
       },
       {
         id: 'memory',
-        label: 'RAG & Live Tools',
-        layer: 'Grounding',
-        tech: 'pgvector + Docling/Crawl4AI + Tavily',
+        label: 'pgvector RAG & Memory',
+        layer: 'Vector',
+        tech: 'PostgreSQL (asyncpg) + Docling',
+        layout: { x: 0.62, y: 0.14 },
         detail:
-          'Queries async PostgreSQL/pgvector for ingested document chunks and persistent user memory, plus Tavily for fresh web facts.',
+          'Queries async PostgreSQL/pgvector for ingested document chunks and persistent user memory.',
         tradeoff:
           'Unifying relational memory and vector search in pgvector avoids operating a separate vector database.',
+        children: [
+          {
+            id: 'mem-ingest',
+            label: 'Docling / Crawl4AI',
+            layer: 'Ingest',
+            tech: 'Document Parsers',
+            layout: { x: 0.12, y: 0.2 },
+            detail: 'Sample: converts PDFs and web pages into clean chunked markdown.',
+            tradeoff: 'Better layout extraction improves downstream voice accuracy.',
+          },
+          {
+            id: 'mem-pgvec',
+            label: 'pgvector Hybrid Store',
+            layer: 'Vector',
+            tech: 'PostgreSQL + asyncpg',
+            layout: { x: 0.56, y: 0.2 },
+            detail: 'Sample: stores embeddings alongside relational user memory rows.',
+            tradeoff: 'Single database simplifies backups and transactional consistency.',
+          },
+          {
+            id: 'mem-user',
+            label: 'User Memory Table',
+            layer: 'Memory',
+            tech: 'Relational Recall',
+            layout: { x: 0.56, y: 0.68 },
+            detail: 'Sample: recalls past preferences across separate voice sessions.',
+            tradeoff: 'Structured facts beat vector fuzziness for names & preferences.',
+          },
+        ],
+        childEdges: [
+          { from: 'mem-ingest', to: 'mem-pgvec', label: 'chunks' },
+          { from: 'mem-pgvec', to: 'mem-user', label: 'merge', style: 'async' },
+        ],
+      },
+      {
+        id: 'tavily',
+        label: 'Tavily Web Search',
+        layer: 'Live Tool',
+        tech: 'FastAPI Tool Call',
+        layout: { x: 0.62, y: 0.68 },
+        detail:
+          'Fetches real-time web facts via FastAPI only when local pgvector memory needs fresh external context.',
+        tradeoff:
+          'Conditional invocation keeps latency low on familiar domain queries.',
       },
       {
         id: 'tts',
         label: 'LLM & Voice Synthesis',
         layer: 'Output',
-        tech: 'Google/OpenAI + Cartesia / Piper TTS',
+        tech: 'Google/OpenAI + Cartesia/Piper',
+        layout: { x: 0.89, y: 0.4 },
         detail:
           'Streams LLM tokens straight into low-latency Cartesia or local Piper synthesis back over WebRTC.',
         tradeoff:
           'Supporting both Cartesia and Piper balances premium voice quality with a fast local fallback.',
       },
+    ],
+    architectureEdges: [
+      { from: 'transport', to: 'stt', label: 'PCM audio' },
+      { from: 'stt', to: 'memory', label: 'parallel lookup' },
+      { from: 'stt', to: 'tavily', label: 'live search', style: 'async' },
+      { from: 'memory', to: 'tts', label: 'context' },
+      { from: 'tavily', to: 'tts', label: 'web facts', style: 'async' },
+      { from: 'transport', to: 'tts', label: 'barge-in cancel', style: 'feedback' },
     ],
   },
   {
@@ -399,6 +667,7 @@ export const projects: ProjectItem[] = [
         label: 'Document API',
         layer: 'Ingress',
         tech: 'Python + FastAPI',
+        layout: { x: 0.08, y: 0.4 },
         detail:
           'Validates uploaded images, generates job IDs, and returns immediately with a polling handle.',
         tradeoff:
@@ -406,34 +675,99 @@ export const projects: ProjectItem[] = [
       },
       {
         id: 'broker',
-        label: 'Queue & Worker',
-        layer: 'Orchestration',
-        tech: 'Redis + Celery',
+        label: 'Redis Job Broker',
+        layer: 'Queue',
+        tech: 'Redis',
+        layout: { x: 0.34, y: 0.4 },
         detail:
-          'Buffers burst image uploads, enforces retry policies, and routes work to Celery workers.',
+          'Buffers burst image uploads, enforces retry policies, and decouples ingress from GPU workers.',
         tradeoff:
           'Adds queue state to operate, but prevents GPU overload and dropped jobs.',
+      },
+      {
+        id: 'worker',
+        label: 'Celery Worker Pool',
+        layer: 'Orchestration',
+        tech: 'Celery',
+        layout: { x: 0.6, y: 0.14 },
+        detail:
+          'Pulls pending OCR jobs concurrently, handles retries/backoff, and invokes serverless inference.',
+        tradeoff:
+          'Tuned worker concurrency balances throughput against Runpod GPU scaling limits.',
+      },
+      {
+        id: 'meta',
+        label: 'Job Status Tracker',
+        layer: 'State',
+        tech: 'Async Status Events',
+        layout: { x: 0.6, y: 0.68 },
+        detail:
+          'Sample: tracks queued/processing/completed lifecycle timestamps for client polling.',
+        tradeoff: 'Explicit state rows make retries and debugging transparent.',
       },
       {
         id: 'inference',
         label: 'Serverless VLM',
         layer: 'Inference',
-        tech: 'vLLM + Docker + Runpod Serverless',
+        tech: 'vLLM + Docker + Runpod',
+        layout: { x: 0.88, y: 0.14 },
         detail:
           'Runs tuned prompts and decoding parameters against open-source OCR-capable vision models on demand.',
         tradeoff:
           'Eliminates idle GPU spend; cold starts are absorbed cleanly by async workers.',
+        children: [
+          {
+            id: 'vlm-prep',
+            label: 'Image Preprocessor',
+            layer: 'Prep',
+            tech: 'Resize + Contrast',
+            layout: { x: 0.12, y: 0.44 },
+            detail: 'Sample: normalizes resolution and orientation before batching.',
+            tradeoff: 'Caps token cost and memory spikes on high-res uploads.',
+          },
+          {
+            id: 'vlm-engine',
+            label: 'vLLM Container',
+            layer: 'Serve',
+            tech: 'Docker + Tuned Prompts',
+            layout: { x: 0.56, y: 0.18 },
+            detail: 'Sample: executes OCR extraction with tuned temperature and prompt templates.',
+            tradeoff: 'Serverless scale-to-zero trades cold start for low idle spend.',
+          },
+          {
+            id: 'vlm-validate',
+            label: 'Output Validator',
+            layer: 'QA',
+            tech: 'Structured JSON',
+            layout: { x: 0.56, y: 0.68 },
+            detail: 'Sample: validates extracted fields before persisting to PostgreSQL.',
+            tradeoff: 'Catches malformed responses before downstream consumers see them.',
+          },
+        ],
+        childEdges: [
+          { from: 'vlm-prep', to: 'vlm-engine', label: 'tensor batch' },
+          { from: 'vlm-engine', to: 'vlm-validate', label: 'raw text', style: 'async' },
+        ],
       },
       {
         id: 'store',
-        label: 'Result Store',
+        label: 'PostgreSQL Store',
         layer: 'Persistence',
         tech: 'PostgreSQL',
+        layout: { x: 0.88, y: 0.68 },
         detail:
           'Persists extracted text, job lifecycle state, and metadata for downstream auditing.',
         tradeoff:
           'Relational schema keeps job queries reliable and transactional.',
       },
+    ],
+    architectureEdges: [
+      { from: 'ingest', to: 'broker', label: 'enqueue' },
+      { from: 'broker', to: 'worker', label: 'dispatch' },
+      { from: 'ingest', to: 'meta', label: 'job created', style: 'async' },
+      { from: 'worker', to: 'inference', label: 'HTTP infer' },
+      { from: 'inference', to: 'store', label: 'extracted text' },
+      { from: 'meta', to: 'store', label: 'status sync', style: 'async' },
     ],
   },
   {

@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
 import { m } from 'motion/react';
 import { ArrowDownRight, Download, Mail, Sparkles } from 'lucide-react';
 import { profile } from '@/data/portfolioData';
 import { GithubIcon, LinkedinIcon } from '@/components/ui/BrandIcons';
+import { NeuralFieldCanvas } from '@/components/canvas/NeuralFieldCanvas';
 
 interface HeroProps {
   onOpenAgent: () => void;
@@ -20,26 +22,59 @@ const SYSTEM_NODES = [
 const NODE_W = 188;
 const NODE_H = 62;
 
+const SIGNAL_PATHS = [
+  { id: 'p1', d: 'M 204 55 L 236 55', dur: '2.8s', delay: '0s' },
+  { id: 'p2', d: 'M 110 86 L 110 126', dur: '2.4s', delay: '0.5s' },
+  { id: 'p3', d: 'M 330 86 L 330 126', dur: '2.6s', delay: '1.1s' },
+  { id: 'p4', d: 'M 204 157 L 236 157', dur: '2.5s', delay: '0.8s' },
+  { id: 'p5', d: 'M 110 188 L 110 259 L 126 259', dur: '3.2s', delay: '0.3s' },
+  { id: 'p6', d: 'M 330 188 L 330 259 L 314 259', dur: '3.2s', delay: '1.6s' },
+] as const;
+
+function useIstClock() {
+  const format = () => {
+    try {
+      return new Intl.DateTimeFormat('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).format(new Date());
+    } catch {
+      return '';
+    }
+  };
+  const [time, setTime] = useState(format);
+  useEffect(() => {
+    const id = window.setInterval(() => setTime(format()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return time;
+}
+
 export function Hero({ onOpenAgent }: HeroProps) {
+  const istTime = useIstClock();
+
   return (
     <section
       id="home"
       className="relative flex min-h-[100dvh] items-center overflow-x-clip border-b border-line pt-24 pb-16"
     >
-      {/* Subtle architectural grid background fading out cleanly */}
+      {/* Subtle architectural grid background + live reactive neural mesh */}
       <div
         className="architectural-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_80%_70%_at_50%_35%,black,transparent)]"
         aria-hidden="true"
       />
+      <NeuralFieldCanvas />
 
-      <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-8">
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-8">
         <m.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: EASE }}
           className="lg:col-span-7"
         >
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 font-mono text-xs text-ink-secondary">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface/90 px-3 py-1 font-mono text-xs text-ink-secondary backdrop-blur-xs">
             <span className="h-2 w-2 rounded-full bg-signal" aria-hidden="true" />
             <span>{profile.availabilityLabel}</span>
           </div>
@@ -71,16 +106,19 @@ export function Hero({ onOpenAgent }: HeroProps) {
             <button
               type="button"
               onClick={onOpenAgent}
-              className="inline-flex h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-5 text-sm font-medium text-ink transition-colors hover:bg-surface-muted"
+              className="inline-flex h-11 items-center gap-2 rounded-md border border-line-strong bg-surface/90 px-5 text-sm font-medium text-ink backdrop-blur-xs transition-colors hover:bg-surface-muted"
             >
               <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
-              Ask AI Twin
+              Ask AI / Terminal
+              <kbd className="hidden rounded border border-line bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-ink-muted sm:inline">
+                ⌘K
+              </kbd>
             </button>
 
             <a
               href={profile.resumePath}
               download
-              className="inline-flex h-11 items-center gap-2 rounded-md border border-line bg-transparent px-4 text-sm font-medium text-ink-secondary transition-colors hover:border-line-strong hover:text-ink"
+              className="inline-flex h-11 items-center gap-2 rounded-md border border-line bg-surface/60 px-4 text-sm font-medium text-ink-secondary backdrop-blur-xs transition-colors hover:border-line-strong hover:text-ink"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               Resume PDF
@@ -116,20 +154,21 @@ export function Hero({ onOpenAgent }: HeroProps) {
           </div>
         </m.div>
 
-        {/* Crisp architectural system blueprint panel — zero WebGL overhead */}
+        {/* Crisp animated architectural system blueprint panel */}
         <m.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.08, ease: EASE }}
           className="lg:col-span-5"
         >
-          <div className="studio-card overflow-hidden p-5">
+          <div className="studio-card overflow-hidden bg-surface/92 p-5 backdrop-blur-sm">
             <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
-              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+              <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+                <span className="signal-pulse h-1.5 w-1.5 rounded-full bg-signal" aria-hidden="true" />
                 Production AI Stack
               </span>
               <span className="font-mono text-[11px] text-signal tabular-nums">
-                Navi Mumbai · IN
+                Navi Mumbai{istTime ? ` · ${istTime} IST` : ' · IN'}
               </span>
             </div>
 
@@ -140,17 +179,30 @@ export function Hero({ onOpenAgent }: HeroProps) {
               aria-label="Schematic diagram connecting ACP / WS, Memory & RAG, Voice / Queue, Models, and Tools & Browser"
             >
               <g stroke="var(--border-strong)" strokeWidth="1.25" fill="none" strokeLinejoin="round">
-                {/* Row 1 horizontal */}
-                <path d="M 204 55 L 236 55" />
-                {/* Vertical left & right */}
-                <path d="M 110 86 L 110 126" />
-                <path d="M 330 86 L 330 126" />
-                {/* Row 2 horizontal */}
-                <path d="M 204 157 L 236 157" />
-                {/* Clean orthogonal routing into Tools & Browser */}
-                <path d="M 110 188 L 110 259 L 126 259" />
-                <path d="M 330 188 L 330 259 L 314 259" />
+                {SIGNAL_PATHS.map((path) => (
+                  <path key={path.id} d={path.d} />
+                ))}
               </g>
+
+              {/* Calm animated signal pulses traveling along edges */}
+              <g className="svg-motion-only" fill="none" strokeLinecap="round">
+                {SIGNAL_PATHS.map((path, i) => (
+                  <circle
+                    key={`pulse-${path.id}`}
+                    r="2.6"
+                    fill={i === 3 ? 'var(--brand-accent)' : 'var(--semantic-signal)'}
+                    opacity="0.9"
+                  >
+                    <animateMotion
+                      dur={path.dur}
+                      begin={path.delay}
+                      repeatCount="indefinite"
+                      path={path.d}
+                    />
+                  </circle>
+                ))}
+              </g>
+
               {SYSTEM_NODES.map((node) => (
                 <g key={node.label} transform={`translate(${node.x}, ${node.y})`}>
                   <rect

@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { FlaskConical, Search } from 'lucide-react';
 import { buildPortfolioKnowledgeDocs, labEntries } from '@/data/portfolioData';
 import { chunkDocuments, retrieveChunks } from '@/lib/ragCore';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { InteractiveSandboxes } from '@/components/sections/InteractiveSandboxes';
 
 const DEMO_QUERIES = [
   'ACP v1 JSON-RPC Steel browser',
@@ -10,6 +11,31 @@ const DEMO_QUERIES = [
   'LoRA QLoRA Unsloth fine-tuning',
   'Runpod Serverless vLLM OCR',
 ];
+
+function highlightMatches(text: string, tokens: string[]): ReactNode {
+  if (tokens.length === 0) return text;
+  const escaped = tokens
+    .filter((t) => t.length >= 2)
+    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (escaped.length === 0) return text;
+
+  const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
+  const parts = text.split(regex);
+  const tokenSet = new Set(tokens.map((t) => t.toLowerCase()));
+
+  return parts.map((part, idx) =>
+    tokenSet.has(part.toLowerCase()) ? (
+      <mark
+        key={`${part}-${idx}`}
+        className="rounded bg-accent-soft px-0.5 font-medium text-accent"
+      >
+        {part}
+      </mark>
+    ) : (
+      part
+    )
+  );
+}
 
 export function AILab() {
   const [query, setQuery] = useState(DEMO_QUERIES[0]);
@@ -22,6 +48,7 @@ export function AILab() {
     [docs, chunkSize, overlap]
   );
   const results = useMemo(() => retrieveChunks(query, chunks, 3), [query, chunks]);
+  const overlapPct = Math.round((overlap / Math.max(chunkSize, 1)) * 100);
 
   return (
     <section id="lab" className="border-b border-line bg-surface-muted/40 py-20 sm:py-24">
@@ -29,8 +56,8 @@ export function AILab() {
         <SectionHeading
           index="04"
           eyebrow="AI Engineering Lab"
-          title="Experiments, patterns & live RAG sandbox"
-          description="Techniques applied in real systems — plus a zero-key client-side visualizer running the exact chunking and lexical-IDF retriever powering the Digital Twin."
+          title="Experiments, live RAG sandbox & agent simulations"
+          description="Hands-on prototypes grounded in real systems — explore live retrieval scoring, ACP v1 JSON-RPC traces, MCP approval routing, and Pipecat voice turn-taking."
         />
 
         {/* Lab engineering notes */}
@@ -144,7 +171,7 @@ export function AILab() {
                 <div>
                   <div className="mb-1.5 flex items-center justify-between font-mono text-xs">
                     <label htmlFor="chunk-overlap" className="text-ink-muted">
-                      Overlap
+                      Overlap ({overlapPct}%)
                     </label>
                     <span className="text-ink tabular-nums">{overlap} chars</span>
                   </div>
@@ -158,6 +185,25 @@ export function AILab() {
                     onChange={(e) => setOverlap(Number(e.target.value))}
                     className="w-full accent-[var(--brand-accent)]"
                   />
+                </div>
+
+                {/* Visual chunk overlap bar */}
+                <div className="space-y-1.5 pt-1">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted">
+                    Sliding window preview
+                  </p>
+                  <div className="relative h-5 overflow-hidden rounded bg-surface-muted">
+                    <div className="absolute inset-y-0 left-0 w-[62%] rounded-r bg-accent/25 border-r border-accent" />
+                    <div
+                      className="absolute inset-y-0 rounded-l bg-signal/25 border-l border-signal"
+                      style={{ left: `${Math.max(25, 62 - overlapPct * 0.62)}%`, right: 0 }}
+                    />
+                  </div>
+                  <div className="flex justify-between font-mono text-[10px] text-ink-muted">
+                    <span>Chunk N</span>
+                    <span>Shared window</span>
+                    <span>Chunk N+1</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -186,7 +232,7 @@ export function AILab() {
                       </span>
                     </div>
                     <p className="text-xs leading-relaxed text-ink-secondary">
-                      {chunk.content}
+                      {highlightMatches(chunk.content, chunk.matchedTokens)}
                     </p>
                     <div className="mt-2.5 flex flex-wrap gap-1">
                       {chunk.matchedTokens.map((token) => (
@@ -204,6 +250,9 @@ export function AILab() {
             </div>
           </div>
         </div>
+
+        {/* Original resume-grounded interactive sandboxes */}
+        <InteractiveSandboxes />
       </div>
     </section>
   );

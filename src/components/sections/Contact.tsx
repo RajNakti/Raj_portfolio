@@ -34,7 +34,7 @@ export function Contact() {
     <section id="contact" className="py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          index="08"
+          index="09"
           eyebrow="Contact"
           title="Let's build something reliable"
           description="Open to AI engineering discussions, collaborations, and interesting technical problems."

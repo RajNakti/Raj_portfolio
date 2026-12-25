@@ -19,7 +19,7 @@ export function Experience() {
     <section id="experience" className="border-b border-line py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          index="06"
+          index="07"
           eyebrow="Experience"
           title="Work history & engineering impact"
           description="Roles spanning production Gen AI engineering, freelance full-stack delivery, and machine learning pipelines."

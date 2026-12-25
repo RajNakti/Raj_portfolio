@@ -7,7 +7,7 @@ export function Education() {
     <section id="education" className="border-b border-line bg-surface-muted/40 py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          index="07"
+          index="08"
           eyebrow="Education & Certifications"
           title="Academic foundation"
           description="Formal training in Information Technology paired with cloud, DSA, and JavaScript certifications."

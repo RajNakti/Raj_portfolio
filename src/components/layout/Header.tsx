@@ -18,6 +18,7 @@ const HOME_SECTION_IDS = [
   'projects',
   'architecture',
   'lab',
+  'github',
   'skills',
   'experience',
   'contact',
